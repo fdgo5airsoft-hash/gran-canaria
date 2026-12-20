@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gran Canaria abseits der Pfade</title>
-<meta name="claude:search" content="Ein interaktiver Ausflugsplaner für 16 Tage auf Gran Canaria mit Startpunkt Puerto Rico, erzählt aus Sicht eines Tour Guides. Man wählt für jeden Tag einen Ausflug oder Ruhetag, filtert nach Mobilitätsstufe und Region und sieht die Ziele auf einer Inselkarte. Dazu eine zoombare Offline-Wanderkarte der Insel, leichte Wanderungen, Hinweise zu Offline-Karten und Tipps zum Mietwagen ab Flughafen. Reiseplaner, Itinerary, Roadtrip-Planer.">
+<meta name="claude:search" content="Ein interaktiver Ausflugsplaner für 16 Tage auf Gran Canaria mit Startpunkt Puerto Rico, erzählt aus Sicht eines Tour Guides. Man wählt für jeden Tag einen Ausflug oder Ruhetag, filtert nach Mobilitätsstufe und Region und sieht die Ziele auf einer Inselkarte. Dazu Wetter und Packliste je Ziel, eine zoombare Offline-Wanderkarte der Insel, leichte Wanderungen, Hinweise zu Offline-Karten und Tipps zum Mietwagen ab Flughafen. Reiseplaner, Itinerary, Roadtrip-Planer.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@ header{background:var(--sea);color:#eef6f8;padding:28px 0 34px}
 #map .pt circle{transition:r .15s}
 #map .pt:hover circle,#map .pt.on circle{r:9}
 nav.scroll{display:flex;gap:8px;padding:12px 0;white-space:nowrap}
-nav a{text-decoration:none;padding:8px 14px;border-radius:99px;background:var(--sea2);font-weight:700;font-size:15px}
+nav a{flex:none;text-decoration:none;padding:8px 14px;border-radius:99px;background:var(--sea2);font-weight:700;font-size:15px}
 section{padding:36px 0;border-top:1px solid var(--line)}
 .lead{max-width:68ch;color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 18px;font-size:15px}
@@ -85,6 +85,18 @@ button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
 #mscale{position:absolute;left:12px;top:12px;background:#fffd;color:#14212b;font-size:13px;padding:2px 8px;border-radius:6px;border-bottom:3px solid #14212b}
 .mleg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 4px;font-size:14px}
 .mleg i{display:inline-block;width:26px;height:12px;vertical-align:middle;margin-right:6px}
+.wsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.wsel label{font-weight:700;font-size:15px;display:grid;gap:6px}
+.wx{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.wnow{background:var(--sea);color:#eef6f8;border-radius:16px;padding:18px}
+.wnow .big{font:800 clamp(40px,8vw,60px)/1 Outfit}
+.wnow .src{font-size:13px;color:#a9c7d4;margin-top:10px}
+.wfacts{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;font-size:15px}
+.wfacts b{display:block;font-size:18px}
+.wx ul{margin:6px 0 0;padding-left:20px}.wx li{margin-bottom:6px}
+.warn{background:#fde3d8;color:#7a2408;border-radius:10px;padding:10px 12px;font-weight:700;margin-top:10px}
+.wchip{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--sea2);color:var(--ink);font-size:13px;font-weight:700}
+@media(max-width:820px){.wx{grid-template-columns:1fr}}
 footer{background:var(--sea);color:#cfe2ea;padding:28px 0;font-size:15px}
 footer a{color:#fff}
 @media(max-width:820px){.hero{grid-template-columns:1fr}}
@@ -106,7 +118,14 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
  </div>
 </header>
 
-<div class="wrap"><nav class="scroll" aria-label="Abschnitte"><a href="#plan">Tagesplan</a><a href="#ziele">Alle Ziele</a><a href="#karte">Wanderkarte</a><a href="#offline">Offline &amp; Karten</a><a href="#auto">Mietwagen</a><a href="#tipps">Guide-Tipps</a></nav></div>
+<div class="wrap"><nav class="scroll" aria-label="Abschnitte"><a href="#wetter">Wetter &amp; Packliste</a><a href="#plan">Tagesplan</a><a href="#ziele">Alle Ziele</a><a href="#karte">Wanderkarte</a><a href="#offline">Offline &amp; Karten</a><a href="#auto">Mietwagen</a><a href="#tipps">Guide-Tipps</a></nav></div>
+
+<section id="wetter"><div class="wrap">
+ <h2>Wetter und Packliste für euren Ausflug</h2>
+ <p class="lead">Wählt einen Tag oder ein Ziel. Ich sage euch, wie das Wetter dort oben oder unten wird, was ihr anziehen solltet und was in den Rucksack gehört.</p>
+ <div class="wsel"><label>Tag<select id="wday"></select></label><label>Ziel<select id="wdest"></select></label></div>
+ <div id="wout"></div>
+</div></section>
 
 <section id="plan"><div class="wrap">
  <h2>Euer Tagesplan: Ausflüge und Ruhetage im Wechsel, alles tauschbar</h2>
@@ -265,7 +284,7 @@ const R={id:"rest",n:"Ruhetag in Puerto Rico"};
 const START=new Date(2027,0,9);
 const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 const DEF=["arr","fataga","ninasweg","rest","guay","cumbre","mogan","bandama","tilos","rest","agaete","boot","rest","artenara","rest","dep"];
-const NOTE={arr:"Anreise: Auto am Flughafen holen, 35 Minuten über die GC-1 nach Puerto Rico. Ankommen, nichts weiter.",dep:"Abreise: Auto vollgetankt am Flughafen abgeben. Eine Stunde Puffer einplanen."};
+const NOTE={arr:"Landung 19:00 Uhr, Mietwagen ab etwa 20:00 Uhr. Dann 35 Minuten über die GC-1 nach Puerto Rico. Ankommen, nichts weiter.",dep:"Abflug 17:00 Uhr. Gegen 13:30 Uhr in Puerto Rico losfahren, kurz vor dem Flughafen volltanken, Auto bis 14:30 Uhr abgeben."};
 let plan,load=()=>{try{const s=JSON.parse(localStorage.getItem("gc-plan"));if(Array.isArray(s)&&s.length==16)return s}catch(e){}return DEF.slice()};
 plan=window.claude?.hot?.data?.plan||load();
 const byId=id=>A.find(a=>a.id==id);
@@ -289,6 +308,7 @@ function days(){
  const trips=plan.filter(p=>byId(p)),drive=trips.reduce((s,p)=>s+byId(p).d*2,0);
  document.getElementById("sum").innerHTML=`<div><b>${trips.length}</b>Ausflugstage</div><div><b>${plan.filter(p=>p=="rest").length}</b>Ruhetage</div><div><b>${Math.round(drive/60)} h</b>Fahrzeit gesamt, etwa</div><div><b>${trips.filter(p=>byId(p).m==1).length}</b>Ziele auf Stufe 1</div>`;
  drawMap();
+ dispatchEvent(new Event("gc-plan"));
 }
 document.getElementById("days").addEventListener("change",e=>{const i=+e.target.dataset.i;plan[i]=e.target.value;save();days()});
 document.getElementById("reset").onclick=()=>{plan=DEF.slice();save();days()};
@@ -347,7 +367,7 @@ const TIPS=[
 document.getElementById("tips").innerHTML=TIPS.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join("");
 
 filters();cards();days();
-window.GC_A=A;
+window.GC_A=A;window.GC_getPlan=()=>plan;window.GC_START=START;
 document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b&&window.gcShow)window.gcShow(b.dataset.goto)});
 addEventListener("claude:export",e=>e.detail.setRows("#cards",A.map(a=>({Ziel:a.n,Region:a.r,"Fahrzeit (min)":a.d,Mobilitätsstufe:a.m,Dauer:a.t,Warum:a.w,"Plan B":a.b,Hinweis:a.x,Karte:gmaps(a)}))));
 }
@@ -633,6 +653,149 @@ document.getElementById("mloc").onclick = e => {
 
 new ResizeObserver(resize).observe(wrap);
 }
+}
+</script>
+<script>// Wetter und Packliste: Live-Vorhersage von Open-Meteo (wenn erreichbar), sonst typisches Januarwetter.
+{
+const A = window.GC_A || [], getPlan = window.GC_getPlan || (() => []), START = window.GC_START || new Date(2027, 0, 9);
+const $ = id => document.getElementById(id);
+const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+// Höhe über dem Meer je Ziel (aus den Geländedaten, wo nötig an den Ausflugspunkt angepasst)
+const ELEV = { guay: 900, agui: 285, vacas: 620, fataga: 450, cumbre: 1800, tejeda: 1050, artenara: 1220, ninas: 930, azul: 150, agaete: 250,
+  galdar: 140, tilos: 700, bandama: 560, vegueta: 60, cerni: 600, tamadaba: 1200, bandrand: 520, ninasweg: 930, boot: 0, sterne: 1700, mogan: 5, pr: 20 };
+// Ziele ohne verlässliche Einkehr: Picknick einpacken
+const NOFOOD = new Set(["vacas", "ninas", "ninasweg", "tamadaba", "cerni", "bandrand", "azul", "sterne", "cumbre"]);
+const PR = { id: "pr", n: "Puerto Rico (Ruhetag)", r: "Süden", lat: 27.789, lon: -15.709, d: 0, m: 1, t: "", hike: 0 };
+const DEST = [PR, ...A];
+
+const CODES = { 0: "sonnig", 1: "überwiegend sonnig", 2: "teils bewölkt", 3: "bewölkt", 45: "Nebel", 48: "Nebel mit Reif", 51: "leichter Niesel", 53: "Niesel", 55: "starker Niesel",
+  61: "leichter Regen", 63: "Regen", 65: "starker Regen", 71: "leichter Schnee", 73: "Schnee", 75: "starker Schnee", 80: "Regenschauer", 81: "kräftige Schauer", 82: "heftige Schauer", 95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Gewitter mit Hagel" };
+
+const KEY = "gc-wx";
+let cache = null; try { cache = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
+
+async function load() {
+  if (cache && Date.now() - cache.t < 3 * 3600e3) return;
+  const q = new URLSearchParams({
+    latitude: DEST.map(d => d.lat).join(","), longitude: DEST.map(d => d.lon).join(","), elevation: DEST.map(d => ELEV[d.id] ?? 0).join(","),
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,uv_index_max,sunset",
+    timezone: "Atlantic/Canary", forecast_days: "16"
+  });
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?" + q);
+    if (!r.ok) throw 0;
+    const j = await r.json(), arr = Array.isArray(j) ? j : [j], data = {};
+    arr.forEach((x, i) => { data[DEST[i].id] = x.daily; });
+    cache = { t: Date.now(), data };
+    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (_) {}
+    render(); chips();
+  } catch (_) { /* offline oder gesperrt: typische Werte bleiben */ }
+}
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function tripDate(i) { const d = new Date(START); d.setDate(d.getDate() + i); return d; }
+
+// Typisches Januarwetter: Küste Süden 22/15 °C, pro 100 Höhenmeter 0,65 °C kühler; Norden wolkiger
+function typical(dest) {
+  const e = ELEV[dest.id] ?? 0, north = dest.r == "Norden", mount = dest.r == "Bergland" || e > 800;
+  return { typ: 1, code: north ? 2 : mount ? 1 : 0, max: Math.round(22 - (north ? 1 : 0) - e * 0.0065), min: Math.round(15 - e * 0.007),
+    pop: north ? 30 : mount ? 20 : 10, rain: 0, gust: mount ? 45 : 35, uv: mount ? 6 : 5, sunset: "18:30" };
+}
+function forecast(dest, date) {
+  const d = cache?.data?.[dest.id]; if (!d) return null;
+  const i = d.time.indexOf(iso(date)); if (i < 0) return null;
+  return { code: d.weather_code[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]),
+    pop: d.precipitation_probability_max[i] ?? 0, rain: d.precipitation_sum[i] ?? 0, gust: Math.round(d.wind_gusts_10m_max[i] ?? 0),
+    uv: Math.round(d.uv_index_max[i] ?? 0), sunset: (d.sunset[i] || "").slice(11, 16) };
+}
+
+function advice(dest, w) {
+  const wear = [], pack = [], warn = [];
+  const hours = /ganzer|Abend/.test(dest.t) ? 7 : /3 h|halber/.test(dest.t) ? 4 : 2.5;
+  const evening = dest.id == "sterne", hiking = !!dest.hike || dest.m >= 2;
+  const feel = evening ? w.min - 2 : w.min;
+  // Kleidung
+  wear.push(hiking ? "Wanderschuhe mit griffigem Profil" : "Bequeme Schuhe mit rutschfester Sohle, keine Sandalen");
+  if (dest.m >= 3) wear.push("Wanderstöcke für Halt und Gleichgewicht");
+  if (feel < 6) wear.push("Warme Winterjacke, Mütze und Handschuhe. Oben kann es knapp über 0 °C werden");
+  else if (feel < 11) wear.push("Zwiebellook: T-Shirt, Fleece und eine winddichte Jacke");
+  else if (w.max >= 20) wear.push("Leichte Kleidung, dazu eine dünne Jacke für Schatten und Abend");
+  else wear.push("Langarmshirt und leichte Jacke");
+  if (w.max - w.min >= 9 || (ELEV[dest.id] ?? 0) > 800) wear.push(`Großer Temperaturunterschied (${w.min} bis ${w.max} °C): Schichten zum An- und Ausziehen`);
+  if (w.pop >= 40) wear.push("Regenjacke anziehen, nicht nur einpacken");
+  else if (w.pop >= 20) wear.push("Regenjacke ins Auto legen");
+  if (w.uv >= 6 || (w.max >= 20 && w.code <= 2)) wear.push(`Sonnenhut und Sonnenbrille (UV-Index ${w.uv})`);
+  if (dest.id == "boot") wear.push("Windjacke an Bord, Schuhe mit heller rutschfester Sohle");
+  // Proviant
+  const liters = Math.max(0.5, Math.round((hours / 4 + (w.max >= 24 ? 0.5 : 0)) * 2) / 2);
+  pack.push(`Wasser: ${String(liters).replace(".", ",")} Liter pro Person, dazu eine Reserveflasche im Auto`);
+  pack.push("Medikamente für den ganzen Tag plus eine Reservedosis, mit Wasser griffbereit");
+  if (NOFOOD.has(dest.id)) pack.push("Picknick: Bocadillos, Obst, Nüsse. Unterwegs gibt es keine verlässliche Einkehr");
+  else pack.push("Kleiner Snack für die Fahrt. Einkehr ist vor Ort möglich");
+  if (feel < 11) pack.push("Thermoskanne mit heißem Tee oder Kaffee");
+  if (w.uv >= 5 || w.max >= 20) pack.push("Sonnencreme LSF 50");
+  if (hiking) pack.push("Kleines Sitzkissen für Pausen, Pflaster und Blasenpflaster");
+  if (evening) pack.push("Stirnlampe mit Rotlicht, Decke, warme Getränke");
+  if (dest.id == "boot") pack.push("Mittel gegen Reiseübelkeit, vorher einnehmen");
+  if (dest.d >= 60) pack.push(`Pause auf halber Strecke einplanen (${dest.d} min Fahrt pro Richtung)`);
+  pack.push("Geladenes Handy und Powerbank, etwas Bargeld für Dorfcafés");
+  // Hinweise
+  if (w.gust >= 70) warn.push(`Sturmböen bis ${w.gust} km/h: Bergtour und Miradores heute meiden, lieber an die Küste.`);
+  else if (w.gust >= 50 && (ELEV[dest.id] ?? 0) > 500) warn.push(`Böen bis ${w.gust} km/h: an Aussichtspunkten und Kanten Abstand halten.`);
+  if (w.pop >= 60 && hiking) warn.push("Hohe Regenwahrscheinlichkeit: Felswege und Bachsteine werden glatt. Plan B nehmen.");
+  if (w.code >= 45 && w.code <= 48 && (ELEV[dest.id] ?? 0) > 800) warn.push("Nebel in den Bergen: Die Aussicht kann ganz fehlen. Vielleicht heute den Süden wählen.");
+  if (w.code >= 71 && w.code <= 77) warn.push("Schnee in den Cumbres: Straßen können gesperrt sein.");
+  return { wear, pack, warn };
+}
+
+function fillSelects() {
+  const plan = getPlan(), wd = $("wday"), today = new Date(), ti = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - START) / 864e5);
+  const keep = wd.value;
+  wd.innerHTML = plan.map((p, i) => { const d = tripDate(i), a = A.find(x => x.id == p);
+    return `<option value="${i}">${WD[d.getDay()]} ${d.getDate()}.1. · ${p == "arr" ? "Ankunft" : p == "dep" ? "Abreise" : a ? a.n : "Ruhetag"}</option>`; }).join("");
+  wd.value = keep !== "" && keep != null && wd.querySelector(`option[value="${keep}"]`) ? keep : String(ti >= 0 && ti < 16 ? ti : plan.findIndex(p => A.some(a => a.id == p)));
+  if ($("wdest").options.length == 0) $("wdest").innerHTML = DEST.map(d => `<option value="${d.id}">${d.n.replace(/</g, "&lt;")}</option>`).join("");
+  syncDest();
+}
+function syncDest() {
+  const p = getPlan()[+$("wday").value];
+  $("wdest").value = A.some(a => a.id == p) ? p : "pr";
+}
+
+function render() {
+  const i = +$("wday").value, date = tripDate(i), dest = DEST.find(d => d.id == $("wdest").value) || PR;
+  const live = forecast(dest, date), w = live || typical(dest), { wear, pack, warn } = advice(dest, w);
+  const li = l => l.map(x => `<li>${x}</li>`).join("");
+  const age = cache ? new Date(cache.t).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const src = live ? `Vorhersage von Open-Meteo für ${ELEV[dest.id] ?? 0} m Höhe, Stand ${age}.`
+    : "Typisches Januarwetter für diese Höhe. Die Live-Vorhersage erscheint in der App etwa 16 Tage vorher, wenn das Handy online ist.";
+  $("wout").innerHTML = `<div class="wx">
+   <div class="wnow"><div>${WD[date.getDay()]} ${date.getDate()}.1. · ${dest.n.replace(/</g, "&lt;")}</div>
+    <div class="big">${w.max}° <span style="font-size:.5em;opacity:.8">/ ${w.min}°</span></div>
+    <div style="font-weight:700">${live ? CODES[w.code] || "wechselhaft" : "meist " + (CODES[w.code] || "sonnig")}</div>
+    <div class="wfacts"><div>Regen<b>${w.pop} %</b></div><div>Böen<b>${w.gust} km/h</b></div><div>UV-Index<b>${w.uv}</b></div><div>Sonnenuntergang<b>${w.sunset}</b></div></div>
+    <div class="src">${src}</div></div>
+   <div class="card"><h3>Anziehen</h3><ul>${li(wear)}</ul>${warn.map(x => `<div class="warn">${x}</div>`).join("")}</div>
+   <div class="card"><h3>In den Rucksack</h3><ul>${li(pack)}</ul></div></div>`;
+}
+
+// Kleine Wetteranzeige an jedem Tag im Tagesplan
+function chips() {
+  const plan = getPlan();
+  plan.forEach((p, i) => {
+    const sel = $("d" + i); if (!sel) return;
+    const dest = DEST.find(d => d.id == p) || (p == "rest" ? PR : null); if (!dest) return;
+    const w = forecast(dest, tripDate(i)); if (!w) return;
+    const box = sel.parentElement.querySelector(".dinfo"); if (!box || box.querySelector(".wchip")) return;
+    const c = document.createElement("span"); c.className = "wchip"; c.textContent = `${w.max}°/${w.min}° · ${CODES[w.code] || ""} · Regen ${w.pop} %`;
+    box.append(c);
+  });
+}
+
+$("wday").addEventListener("change", () => { syncDest(); render(); });
+$("wdest").addEventListener("change", render);
+addEventListener("gc-plan", () => { fillSelects(); render(); chips(); });
+fillSelects(); render(); chips(); load();
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
